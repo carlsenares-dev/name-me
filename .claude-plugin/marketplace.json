@@ -1,0 +1,14 @@
+{
+  "name": "name-me",
+  "description": "Sessions that name themselves, for Claude Code.",
+  "owner": {
+    "name": "carlsenares"
+  },
+  "plugins": [
+    {
+      "name": "name-me",
+      "source": "./",
+      "description": "Claude gives its own session a short, fixed name when the reply ends, and never replaces one you gave."
+    }
+  ]
+}

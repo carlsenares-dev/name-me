@@ -1,0 +1,47 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install -g @anthropic-ai/claude-code@2.1.354 && claude --version
+      - run: pip install pywinpty
+        if: runner.os == 'Windows'
+      - name: Tests of the plugin
+        run: claude plugin validate . && claude plugin test .
+      - name: Real sessions
+        if: always()
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/real-sessions.py
+      - name: Real sessions beside managed settings with hooks
+        if: always() && runner.os == 'Linux'
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          sudo mkdir -p /etc/claude-code
+          echo '{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"true"}]}]}}' | sudo tee /etc/claude-code/managed-settings.json
+          python tests/real-sessions.py
+      - name: Screens, when it failed
+        if: failure()
+        run: for f in /tmp/name-me-check-*/*.screen; do echo "== $f"; tail -c 3000 "$f" 2>/dev/null | sed 's/\x1b\[[0-9;?<>=]*[a-zA-Z]//g'; done
