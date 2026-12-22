@@ -1,13 +1,32 @@
 # name-me
 
-A Claude Code plugin with which Claude gives its own session a short, fixed name. The name shows when the reply
-ends; you don't have to type anything.
+**A Claude Code plugin: Claude gives its own session a short, fixed name, such as `webshop`.** The name shows when the
+reply ends, and Claude changes it when you move on to another topic. You don't type anything.
 
-## Why
+[![Newest Claude Code](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml/badge.svg)](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml)
 
-When you run several Claude Code sessions that send each other messages, each one needs a name the others can use as
-its address. The titles Claude Code makes by itself are long and can change. With this plugin a session that works on
-your web shop is called `webshop`, and stays `webshop` until its topic changes or you name it yourself.
+The badge shows the weekly test with the newest Claude Code on macOS, Windows and Linux.
+
+## Why you might want it
+
+If you work in one session at a time, you don't need it. With several sessions, the name is how you and Claude find the
+right one:
+
+- **You** see it on the prompt bar, in the terminal's title and in the list of `/resume`. In the same project,
+  `claude --resume webshop` brings you back.
+- **Other sessions** use it as the address when they send a message: "ask `webshop` whether the import is done".
+
+Without the plugin, Claude Code names a new session after its folder, for example `my-app-3f`, and then gives it a title
+that sums up your first prompt. Unless you accept a plan, that title doesn't follow when you move on to something else.
+You can type `/rename` in every session, each time the topic changes. With name-me, Claude does that for you:
+
+| You | Name of the session |
+| --- | --- |
+| start Claude Code in `my-app` | `my-app-3f` |
+| "The checkout of the web shop fails for guests." | `webshop-checkout` |
+| "Thanks. Now let's write the newsletter." | `newsletter` |
+| `/clear` | `newsletter`, until the next topic |
+| `/rename spring-sale` | `spring-sale`, and Claude leaves it alone |
 
 ## Install
 
@@ -17,11 +36,11 @@ In Claude Code:
 /plugin install name-me --marketplace carlsenares-dev/name-me
 ```
 
-Sessions that are already open need `/reload-plugins` or a restart. The plugin needs nothing else: no packages, no build
-step, no shell scripts. When you install it, Claude Code may note that a hook could approve or rewrite tool calls. The
-plugin's hook only answers calls of its own tool.
+It needs Claude Code 2.1.333 or later (`claude --version`) and nothing else: no packages, no build step, no shell
+scripts. Sessions that are already open need `/reload-plugins` or a restart. When you install it, Claude Code may note that
+a hook could approve or rewrite tool calls. The plugin's hook only answers calls of its own tool.
 
-The plugin gives Claude one tool, `name_session`. Two things make it work without you:
+The plugin gives Claude one tool, `name_session`. Two things help it work without you:
 
 - **Allow the tool.** In auto mode Claude Code ran it without a question. In plan mode and in the mode that accepts
   edits it asked first. To allow it for good, add it to your settings:
@@ -41,10 +60,10 @@ The plugin gives Claude one tool, `name_session`. Two things make it work withou
 
   You can always ask: "name this session".
 
-## The option
+## A word in front of every name
 
-`prefix` is a word put in front of every name, for example the machine the session runs on. With `mac` the topic
-"webshop" gives `mac-webshop`. It is empty by default. Set it in your settings:
+With the option `prefix` set to `mac`, the topic "webshop" gives `mac-webshop`. That helps when you use several machines.
+It is empty by default. Set it in your settings:
 
 ```json
 { "pluginConfigs": { "name-me@name-me": { "options": { "prefix": "mac" } } } }
@@ -52,69 +71,28 @@ The plugin gives Claude one tool, `name_session`. Two things make it work withou
 
 ## The rules
 
-- A name has lowercase letters, digits and hyphens, at most 40 with the prefix, and starts with a letter or a digit.
-  Upper case is lowered, white space and underscores become hyphens, accents are dropped. Anything else is refused, and
-  Claude is told what to change.
-- A name you gave yourself, with `/rename` or `--name`, stays. Claude can't change it. The same goes for every title the
-  plugin can't tell to be its own or Claude Code's: it knows a name as its own only in the session it gave it to, and
-  after a `/clear` there.
-- A name that another running session on this machine has is refused, and Claude is told to pick a more specific one.
-- Subagents can't name the session. The tool is only there in interactive sessions.
+- **Your names stay.** Claude can't change a name you gave with `/rename` or `--name`, or any other title that the
+  plugin can't tell to be its own or Claude Code's.
+- **No doubles.** A name that another running session on this machine has is refused, and Claude is told to pick a more
+  specific one.
+- **Short.** Lowercase letters, digits and hyphens, at most 40 with the prefix, starting with a letter or digit. Upper
+  case is lowered, white space and underscores become hyphens, accents are dropped. Anything else is refused, and Claude
+  is told what to change.
+- **Only the session itself.** Subagents can't name it, and the tool is only there in interactive sessions.
 
 Every rename shows in the conversation as `/rename <name>`, because that is the command the plugin runs.
 
-## Files
+## Good to know
 
-The plugin keeps small text files in the folder `session-names` inside Claude Code's own folder (`~/.claude`, or
-`CLAUDE_CONFIG_DIR` when you set it):
+The plugin reads Claude Code's own records of running sessions to see which name a session has and who gave it. Their
+format is undocumented and can change with any version. Then the plugin could stop working or, at worst, replace a name
+you gave. The weekly test is there to notice that.
 
-- `<session id>.applied` holds the name the session has from the plugin. Scripts of your own can read it.
-- `<session id>.wanted` holds a name that was asked for and doesn't show yet.
+Tested with Claude Code 2.1.354 on macOS in sessions with Claude. The tests on GitHub, the weekly one too, use a local
+stand-in for the model. So whether Claude names a session by itself on Windows and Linux is not tested, and neither are
+names in the Claude app.
 
-A name in these files counts as the plugin's, whoever wrote it there. When you name a session yourself, both files of
-that session are removed. The files of old sessions stay, so that a session you resume can still be renamed. You can
-delete them; the names in those sessions then count as yours.
-
-## Known limits
-
-- The plugin depends on Claude Code's own records of running sessions, the files in `sessions` inside Claude Code's
-  folder. It reads there which name a session has and whether Claude Code made that name up. The format is undocumented
-  and can change with any version. When the plugin finds no record of its session, it renames nothing, and the tool says
-  so. After another change of the format it could stop working, or replace a name you gave.
-- The check for names of other running sessions is a best effort: what can't be read or checked doesn't block a name.
-- When another running session has the name after all, for example because you resume an old session, Claude Code adds
-  two words to it, such as `webshop-cozy-lemur`. The plugin keeps that as the session's name.
-- When you have already sent the next prompt while Claude replies, the name shows after the reply to that one. While a
-  background agent still works, it shows about three seconds after the reply.
-- If you send a prompt in the very moment of the rename, the rename waits until the reply to that prompt ends. A name you
-  type in the meantime is then replaced. Type it again, and it stays. Normally that moment is a fraction of a second.
-  While a background agent works, it is as long as your own hooks for prompts take.
-- When the plugin could not save the name it gave, for example on a full disk, that name can later count as yours.
-- Typing `/rename` with exactly the name the plugin gave doesn't make it yours.
-- A name of yours that ends in ` (Branch)` or ` (Branch 2)`, which is how Claude Code marks a branched session, may be
-  replaced.
-- When you type `/clear` during the reply in which Claude names the session, the new conversation may not get the name.
-  The old one then gets it when you resume it, unless you have named it by then.
-- With `CLAUDE_CONFIG_DIR` on a network share, plugins can't read the records, and the tool says so.
-- If Claude Code never finishes a rename, later names wait until you restart the session.
-
-## Check that it works
-
-1. Start Claude Code with the plugin and send: `Call name_session with the topic "test run".`
-2. When the reply ends, `Session renamed to: test-run` appears, and `test-run` is the session's title.
-3. Type `/rename my own name`, then ask for another name. Claude answers that the session keeps yours.
-
-The tests run with:
-
-```
-claude plugin test /path/to/name-me
-```
-
-`python tests/real-sessions.py` checks it in real, hidden Claude Code sessions, in a home folder of their own. It needs no
-login, as a small local server takes the model's place, and about half a minute (on Windows also `pip install pywinpty`).
-
-Tested with Claude Code 2.1.354. On macOS in sessions with Claude; on Windows and Linux with that check, so whether Claude
-names a session there by itself is not tested. Naming a session in the Claude app is untested too.
+[Details](docs/details.md): the files it keeps, all known limits, and how to test it.
 
 ## Licence
 
