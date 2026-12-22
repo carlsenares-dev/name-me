@@ -1,6 +1,9 @@
 import type { CommandRunResult, On, SessionInfo, TurnCompleteReason } from 'claude-code'
 import { expect, mock, test, type Engine } from 'claude-code/testing'
 
+// What the plugin promises, checked only through Claude Code's events, its commands and the files. The simulated
+// Claude Code here is separate from the one in `world.ts`, so that a wrong assumption there can't hide a fault.
+
 const TOOL = 'mcp__name-me__name_session'
 const AGENT = 'background-agent'
 const CONFIG = '/config'

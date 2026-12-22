@@ -1,0 +1,13 @@
+# The plugin reads undocumented records of Claude Code, so a new version can break it.
+name: newest Claude Code
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  newest:
+    uses: ./.github/workflows/tests.yml
+    with:
+      version: latest

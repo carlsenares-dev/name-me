@@ -3,7 +3,11 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: The version of Claude Code to test with
+        type: string
 permissions:
   contents: read
 jobs:
@@ -11,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     defaults:
@@ -24,7 +28,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm install -g @anthropic-ai/claude-code@2.1.354 && claude --version
+      - name: Claude Code
+        env:
+          VERSION: ${{ inputs.version || '2.1.354' }}
+        run: npm install -g "@anthropic-ai/claude-code@$VERSION" && claude --version
       - run: pip install pywinpty
         if: runner.os == 'Windows'
       - name: Tests of the plugin
@@ -44,4 +51,4 @@ jobs:
           python tests/real-sessions.py
       - name: Screens, when it failed
         if: failure()
-        run: for f in /tmp/name-me-check-*/*.screen; do echo "== $f"; tail -c 3000 "$f" 2>/dev/null | sed 's/\x1b\[[0-9;?<>=]*[a-zA-Z]//g'; done
+        run: for f in "${TMPDIR:-/tmp}"/name-me-check-*/*.screen; do echo "== $f"; tail -c 3000 "$f" 2>/dev/null | sed 's/\x1b\[[0-9;?<>=]*[a-zA-Z]//g'; done
