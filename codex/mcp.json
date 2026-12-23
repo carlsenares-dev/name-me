@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "name-me": {
+      "command": "python3",
+      "args": ["-u", "./codex/server.py"],
+      "cwd": ".",
+      "env_vars": ["CODEX_HOME"],
+      "omit_tools_from": ["deferred"]
+    }
+  }
+}

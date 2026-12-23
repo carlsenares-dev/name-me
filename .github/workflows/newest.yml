@@ -1,5 +1,5 @@
-# The plugin reads undocumented records of Claude Code, so a new version can break it.
-name: newest Claude Code
+# The plugin reads undocumented records of Claude Code and Codex, so a new version can break it.
+name: newest versions
 on:
   schedule:
     - cron: '23 4 * * 1'
@@ -10,4 +10,5 @@ jobs:
   newest:
     uses: ./.github/workflows/tests.yml
     with:
-      version: latest
+      claude: latest
+      codex: latest

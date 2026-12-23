@@ -1,36 +1,30 @@
 # name-me
 
-**A Claude Code plugin: Claude gives its own session a short, fixed name, such as `webshop`.** The name shows when the
-reply ends, and Claude changes it when you move on to another topic. You don't type anything.
+**A plugin for Claude Code and Codex: each session gives itself a short, fixed name, such as `webshop`.** The model picks
+it from the topic, and changes it when you move on to another one. You don't type anything.
 
-[![Newest Claude Code](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml/badge.svg)](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml)
+[![Newest versions](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml/badge.svg)](https://github.com/carlsenares-dev/name-me/actions/workflows/newest.yml)
 
-The badge shows the weekly test with the newest Claude Code on macOS, Windows and Linux.
+The badge shows the weekly test with the newest Claude Code (macOS, Windows, Linux) and the newest Codex (macOS, Linux).
 
 ## Why you might want it
 
-If you work in one session at a time, you don't need it. With several sessions, the name is how you and Claude find the
-right one:
+If you work in one session at a time, you don't need it. With several sessions, the name is how you find the right one:
+you see it beside the prompt, in the terminal's title and in the list of `/resume`. `claude --resume webshop` or
+`codex resume webshop` brings you back. In Claude Code it is also the address other sessions use when they send a message:
+"ask `webshop` whether the import is done".
 
-- **You** see it on the prompt bar, in the terminal's title and in the list of `/resume`. In the same project,
-  `claude --resume webshop` brings you back.
-- **Other sessions** use it as the address when they send a message: "ask `webshop` whether the import is done".
-
-Without the plugin, Claude Code names a new session after its folder, for example `my-app-3f`, and then gives it a title
-that sums up your first prompt. Unless you accept a plan, that title doesn't follow when you move on to something else.
-You can type `/rename` in every session, each time the topic changes. With name-me, Claude does that for you:
+Without the plugin, both programs title a session after your first prompt. That title is longer and doesn't follow when
+you move on to something else (in Claude Code only when you accept a plan). You can type `/rename` in every session, each
+time the topic changes. With name-me, the model does that for you:
 
 | You | Name of the session |
 | --- | --- |
-| start Claude Code in `my-app` | `my-app-3f` |
 | "The checkout of the web shop fails for guests." | `webshop-checkout` |
 | "Thanks. Now let's write the newsletter." | `newsletter` |
-| `/clear` | `newsletter`, until the next topic |
-| `/rename spring-sale` | `spring-sale`, and Claude leaves it alone |
+| `/rename spring-sale` | `spring-sale`, and the model leaves it alone |
 
-## Install
-
-In Claude Code:
+## Install in Claude Code
 
 ```
 /plugin install name-me --marketplace carlsenares-dev/name-me
@@ -60,37 +54,59 @@ The plugin gives Claude one tool, `name_session`. Two things help it work withou
 
   You can always ask: "name this session".
 
+## Install in Codex
+
+In a terminal:
+
+```
+codex plugin marketplace add carlsenares-dev/name-me
+codex plugin add name-me@name-me
+```
+
+It works in the Codex CLI on macOS and Linux, tested with Codex 0.172.0 to 0.180.0, and needs Python 3.9 or later as
+`python3`. Sessions you start after that have it.
+
+In one try each, GPT-6.2 Sol and GPT-6.3 Astra named their session in the first reply without being asked, and Sol again
+when the topic changed. Codex didn't ask for approval. The name shows at once, while the model still works on its reply.
+
 ## A word in front of every name
 
-With the option `prefix` set to `mac`, the topic "webshop" gives `mac-webshop`. That helps when you use several machines.
-It is empty by default. Set it in your settings:
+With the prefix `mac`, the topic "webshop" gives `mac-webshop`. That helps when you use several machines. There is none by
+default. For Claude Code, set it in your settings:
 
 ```json
 { "pluginConfigs": { "name-me@name-me": { "options": { "prefix": "mac" } } } }
 ```
 
+For Codex, put it in a file:
+
+```
+mkdir -p ~/.codex/name-me && echo mac > ~/.codex/name-me/prefix
+```
+
 ## The rules
 
-- **Your names stay.** Claude can't change a name you gave with `/rename` or `--name`, or any other title that the
-  plugin can't tell to be its own or Claude Code's.
-- **No doubles.** A name that another running session on this machine has is refused, and Claude is told to pick a more
-  specific one.
+- **Your names stay.** The model can't change a name you gave with `/rename` or `--name`, or any other title that the
+  plugin can't tell to be its own or an automatic one.
+- **No doubles.** A name that another open session on this machine has is refused, and the model is told to pick a more
+  specific one. Claude Code and Codex don't see each other's names.
 - **Short.** Lowercase letters, digits and hyphens, at most 40 with the prefix, starting with a letter or digit. Upper
-  case is lowered, white space and underscores become hyphens, accents are dropped. Anything else is refused, and Claude
-  is told what to change.
-- **Only the session itself.** Subagents can't name it, and the tool is only there in interactive sessions.
+  case is lowered, white space and underscores become hyphens, accents are dropped. Anything else is refused, and the
+  model is told what to change.
+- **Only the session itself.** Subagents can't name it.
 
-Every rename shows in the conversation as `/rename <name>`, because that is the command the plugin runs.
+In Claude Code the name shows when the reply ends, and every rename appears in the conversation as `/rename <name>`,
+because that is the command the plugin runs. After a `/clear` the name stays until the next topic.
 
 ## Good to know
 
-The plugin reads Claude Code's own records of running sessions to see which name a session has and who gave it. Their
-format is undocumented and can change with any version. Then the plugin could stop working or, at worst, replace a name
-you gave. The weekly test is there to notice that.
+The plugin reads the programs' own records to see which name a session has and who gave it. Their format is undocumented
+and can change with any version. Then the plugin could stop working or, at worst, replace a name you gave. The weekly
+test is there to notice that.
 
-Tested with Claude Code 2.1.354 on macOS in sessions with Claude. The tests on GitHub, the weekly one too, use a local
-stand-in for the model. So whether Claude names a session by itself on Windows and Linux is not tested, and neither are
-names in the Claude app.
+Tried on macOS with real models, with Claude Code 2.1.354 and Codex 0.179.0. The tests on GitHub, the weekly one too, use
+a local stand-in for the model. So whether a session names itself on Windows and Linux is not tested. Neither are the
+Claude app, the Codex app, the Codex extensions for editors, and Codex on Windows.
 
 [Details](docs/details.md): the files it keeps, all known limits, and how to test it.
 

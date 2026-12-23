@@ -1,0 +1,16 @@
+{
+  "name": "name-me",
+  "version": "0.2.0",
+  "description": "Codex gives its own chat a short, fixed name, and never replaces one you gave.",
+  "author": {
+    "name": "carlsenares"
+  },
+  "license": "MIT",
+  "keywords": ["chat", "session", "name", "title", "rename"],
+  "mcpServers": "./codex/mcp.json",
+  "hooks": {},
+  "interface": {
+    "displayName": "name-me",
+    "shortDescription": "Chats that name themselves"
+  }
+}
