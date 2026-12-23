@@ -303,7 +303,7 @@ class Server:
         head, _, self.received = self.received.partition(b'\r\n\r\n')
         if b' 101 ' not in head.split(b'\r\n')[0]:
             raise ConnectionError("Codex's background server refused the connection")
-        self.ask('initialize', {'clientInfo': {'name': 'name_me', 'title': 'name-me', 'version': '0.2.0'}})
+        self.ask('initialize', {'clientInfo': {'name': 'name_me', 'title': 'name-me', 'version': '0.2.1'}})
         self.send({'method': 'initialized'})
 
     def ask(self, method, params=None):
@@ -371,7 +371,7 @@ def answer(method, params):
         return {
             'protocolVersion': params.get('protocolVersion', '2025-06-18'),
             'capabilities': {'tools': {}},
-            'serverInfo': {'name': 'name-me', 'version': '0.2.0'},
+            'serverInfo': {'name': 'name-me', 'version': '0.2.1'},
         }
     if method == 'tools/list':
         return {'tools': [TOOL]}
