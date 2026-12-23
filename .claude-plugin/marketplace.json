@@ -1,6 +1,6 @@
 {
   "name": "name-me",
-  "description": "Sessions that name themselves, for Claude Code.",
+  "description": "Sessions that name themselves, for Claude Code and Codex.",
   "owner": {
     "name": "carlsenares"
   },

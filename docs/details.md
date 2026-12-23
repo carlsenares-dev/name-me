@@ -2,6 +2,10 @@
 
 The [README](../README.md) says what the plugin does and how to install it.
 
+The two halves share the rules, but no code: `hooks/` is for Claude Code, `codex/` for Codex.
+
+# Claude Code
+
 ## The files it keeps
 
 The plugin keeps small text files in the folder `session-names` inside Claude Code's own folder (`~/.claude`, or
@@ -44,18 +48,69 @@ delete them; the names in those sessions then count as yours.
 2. When the reply ends, `Session renamed to: test-run` appears, and `test-run` is the session's title.
 3. Type `/rename my own name`, then ask for another name. Claude answers that the session keeps yours.
 
-## Tests
+# Codex
 
-The tests of the code run with:
+## How it works
 
-```
-claude plugin test /path/to/name-me
-```
+The plugin brings a small server, `codex/server.py`, with the tool `name_session`. Codex starts it with each session and
+sends the session's id with every call. The server connects to Codex's background server on your machine, the one that
+open windows use, and sets the name there. It connects to nothing else.
 
-`python tests/real-sessions.py` checks the plugin in real, hidden Claude Code sessions, in a home folder of their own.
-It takes about a minute and needs no login, as a small local server takes the model's place. On Windows it also needs
-`pip install pywinpty`.
+With `codex --no-daemon`, or when there is no background server, the tool asks the model to set the name with Codex's own
+tool `set_thread_title` instead.
 
-GitHub runs both on macOS, Windows and Linux: on every change with the version of Claude Code the README names, and once
-a week with the newest one. GitHub pauses the weekly run when nothing has changed in the repository for 60 days; the
-badge in the README may then be out of date.
+## Whose name it is
+
+Codex notes every name of every session in `session_index.jsonl`, in its folder (`~/.codex`, or `CODEX_HOME` when you set
+it). The plugin replaces these names, and no others:
+
+- one it gave the session itself. The folder `name-me` in Codex's folder has a small text file per session with that name;
+- a title Codex made up. That is the session's very first name, given at most 30 seconds after a prompt;
+- the copy of such a name. A branched session starts with the name of its original, for example after `codex fork` or
+  `/cd`. The original keeps its name, and a name you gave stays in the branch too.
+
+You can delete the files of old sessions in `name-me`; the names in those sessions then count as yours.
+
+## Known limits
+
+- The plugin depends on `session_index.jsonl` and on Codex's records of sessions in `sessions`. Their format is
+  undocumented and can change with any version, and so can the background server's. When the plugin can't tell who gave a
+  name, or when the list and Codex itself disagree on it, the name stays.
+- A name you type with `/rename` within 30 seconds after a prompt, while the session has none yet, may be replaced. Type
+  it again, and it stays.
+- A name you type in the very moment the plugin sets one may be replaced. With `--no-daemon` that moment is a few seconds
+  long, as the model takes one more step.
+- When Codex took longer than 30 seconds for its title, that title counts as yours. So does one that Codex saves in the
+  very moment the plugin sets a name.
+- With `--no-daemon` the plugin can't ask Codex itself, so a name of yours that Codex failed to write to the list may be
+  replaced.
+- When a branch hasn't been named yet and its original gets a new name from the plugin, the name of the branch counts as
+  yours.
+- When you set `CODEX_HOME`, it has to be a full path. Otherwise the plugin names nothing.
+- Typing `/rename` with exactly the name the plugin gave or suggested last doesn't make it yours.
+- A session counts as open as long as Codex's background server has it loaded, which can be a while longer than its
+  window. Sessions started with `--no-daemon` aren't seen, and two sessions that name themselves in the same moment can
+  get the same name.
+- When you use `codex exec`, the model may call the tool too. It learns that there is nothing to name, and goes on.
+
+## Check that it works
+
+1. Start Codex with the plugin and send: `Call name_session with the topic "test run" and tell me what it says.`
+2. `test-run` appears below the prompt.
+3. Type `/rename my own name`, then ask for another name. The model answers that the session keeps yours.
+
+# Tests
+
+| Command | What it checks |
+| --- | --- |
+| `claude plugin test /path/to/name-me` | the code for Claude Code |
+| `python tests/real-sessions.py` | real, hidden Claude Code sessions |
+| `python tests/codex_server_test.py` | the server for Codex, with a stand-in for Codex |
+| `python tests/real-codex.py` | real, hidden Codex windows (macOS and Linux) |
+
+The two with real sessions use a home folder of their own and need no login, as a small local server takes the model's
+place. Each takes a minute at most. `real-sessions.py` also needs `pip install pywinpty` on Windows.
+
+GitHub runs all of them: on every change with Claude Code 2.1.354 and Codex 0.179.0, and once a week with the newest
+versions. GitHub pauses the weekly run when nothing has changed in the repository for 60 days; the badge in the README
+may then be out of date.

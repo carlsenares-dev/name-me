@@ -5,8 +5,11 @@ on:
   pull_request:
   workflow_call:
     inputs:
-      version:
+      claude:
         description: The version of Claude Code to test with
+        type: string
+      codex:
+        description: The version of Codex to test with
         type: string
 permissions:
   contents: read
@@ -17,20 +20,20 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Claude Code
         env:
-          VERSION: ${{ inputs.version || '2.1.354' }}
+          VERSION: ${{ inputs.claude || '2.1.354' }}
         run: npm install -g "@anthropic-ai/claude-code@$VERSION" && claude --version
       - run: pip install pywinpty
         if: runner.os == 'Windows'
@@ -49,6 +52,17 @@ jobs:
           sudo mkdir -p /etc/claude-code
           echo '{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"true"}]}]}}' | sudo tee /etc/claude-code/managed-settings.json
           python tests/real-sessions.py
+      - name: Codex
+        if: always() && runner.os != 'Windows'
+        env:
+          VERSION: ${{ inputs.codex || '0.179.0' }}
+        run: npm install -g "@openai/codex@$VERSION" && codex --version
+      - name: Tests of the server for Codex
+        if: always() && runner.os != 'Windows'
+        run: python tests/codex_server_test.py
+      - name: Real Codex windows
+        if: always() && runner.os != 'Windows'
+        run: python tests/real-codex.py
       - name: Screens, when it failed
         if: failure()
-        run: for f in "${TMPDIR:-/tmp}"/name-me-check-*/*.screen; do echo "== $f"; tail -c 3000 "$f" 2>/dev/null | sed 's/\x1b\[[0-9;?<>=]*[a-zA-Z]//g'; done
+        run: for f in "${TMPDIR:-/tmp}"/name-me-c*/*.screen; do echo "== $f"; tail -c 3000 "$f" 2>/dev/null | sed 's/\x1b\[[0-9;?<>=]*[a-zA-Z]//g'; done
