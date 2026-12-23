@@ -112,4 +112,6 @@ Claude app, the Codex app, the Codex extensions for editors, and Codex on Window
 
 ## Licence
 
-MIT
+name-me is open source under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). You may use,
+study, change and share it, also at work. A changed version that you share, or run for others over a network, has to
+stay under the same licence, with its source code. Versions up to 0.2.1 were released under the MIT licence.

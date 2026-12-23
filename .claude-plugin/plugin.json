@@ -6,7 +6,7 @@
   "author": {
     "name": "carlsenares"
   },
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "keywords": ["session", "name", "title", "rename"],
   "userConfig": {
     "prefix": {
