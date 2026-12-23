@@ -1,6 +1,6 @@
 {
   "name": "name-me",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Codex gives its own chat a short, fixed name, and never replaces one you gave.",
   "author": {
     "name": "carlsenares"
@@ -11,6 +11,9 @@
   "hooks": {},
   "interface": {
     "displayName": "name-me",
-    "shortDescription": "Chats that name themselves"
+    "shortDescription": "Chats that name themselves",
+    "composerIcon": "./assets/composer-icon.png",
+    "logo": "./assets/logo.png",
+    "brandColor": "#C2C8CF"
   }
 }

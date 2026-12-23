@@ -1,6 +1,7 @@
 {
   "name": "name-me",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "icon": "./.claude-plugin/icon.png",
   "description": "Claude gives its own session a short, fixed name, so that other sessions can address it.",
   "author": {
     "name": "carlsenares"
